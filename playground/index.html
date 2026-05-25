@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XCON Workflow Playground</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --ink: #0f172a;
+      --muted: #64748b;
+      --border: #d7e0ec;
+      --accent: #2563eb;
+      --soft: #eff6ff;
+      --warn: #f59e0b;
+      --danger: #dc2626;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); }
+    header {
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--panel);
+    }
+    h1 { margin: 0; font-size: 16px; }
+    header > div { display: flex; align-items: center; gap: 14px; }
+    header span { color: var(--muted); font-size: 12px; }
+    header a {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    main {
+      display: grid;
+      grid-template-columns: 280px minmax(420px, 1fr) 360px;
+      gap: 10px;
+      padding: 10px;
+      height: calc(100vh - 56px);
+    }
+    aside, section {
+      min-height: 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      overflow: hidden;
+    }
+    .examples { padding: 12px; overflow: auto; }
+    .examples h2, .right h2 { margin: 0 0 12px; color: var(--muted); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+    .example {
+      width: 100%;
+      display: block;
+      margin: 0 0 8px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      text-align: left;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .example strong { display: block; font-size: 13px; }
+    .example small { color: var(--muted); }
+    .editor {
+      display: grid;
+      grid-template-rows: auto minmax(240px, 1fr) minmax(160px, .75fr);
+      min-height: 0;
+    }
+    .toolbar {
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .toolbar div { display: flex; gap: 8px; align-items: center; }
+    button {
+      min-height: 34px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    textarea {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      resize: none;
+      padding: 16px;
+      outline: none;
+      font: 13px/1.6 "Cascadia Code", Consolas, monospace;
+      background: #0f172a;
+      color: #e5edf8;
+    }
+    .fixture textarea { background: #fff; color: var(--ink); border-top: 1px solid var(--border); }
+    .right { padding: 12px; overflow: auto; }
+    .tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+    .tab.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    pre {
+      white-space: pre-wrap;
+      word-break: break-word;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #0f172a;
+      color: #dbeafe;
+      max-height: 55vh;
+      overflow: auto;
+    }
+    .xcon-workflow h3 { margin: 0 0 10px; }
+    .xw-nodes { display: grid; gap: 8px; }
+    .xw-node { padding: 10px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+    .xw-node strong, .xw-node small, .xw-node-type { display: block; }
+    .xw-node-type { color: var(--accent); font-size: 11px; font-weight: 800; text-transform: uppercase; }
+    .xw-node small { margin-top: 4px; color: var(--muted); }
+    .xw-node--io { background: #fffbeb; border-color: #fde68a; }
+    .xw-node--navigation { background: #eff6ff; border-color: #bfdbfe; }
+    .xw-node--unsafe { background: #fef2f2; border-color: #fecaca; }
+    .xw-diagnostics { padding: 0; list-style: none; }
+    .xw-diagnostics li { margin: 6px 0; padding: 8px; border-radius: 8px; background: var(--soft); }
+    .xw-error { color: var(--danger); }
+    .xw-warning { color: var(--warn); }
+    .empty { color: var(--muted); }
+    .diag.error {
+      margin: 0 0 10px;
+      padding: 10px;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      background: #fef2f2;
+      color: var(--danger);
+    }
+    .mermaid-panel {
+      display: grid;
+      gap: 10px;
+    }
+    .mermaid-panel h2 {
+      margin: 0;
+    }
+    .mermaid-diagram {
+      min-height: 220px;
+      padding: 14px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+    }
+    .mermaid-diagram svg {
+      display: block;
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      margin: 0 auto;
+    }
+    .mermaid-source {
+      margin: 0;
+      max-height: 28vh;
+    }
+    @media (max-width: 1100px) {
+      main { grid-template-columns: 1fr; height: auto; }
+      aside, section { min-height: 260px; }
+      .editor { height: 720px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>XCON Workflow Playground <span>public non-executing action graph editor</span></h1>
+    <div>
+      <a href="./markdown.html">Markdown Playground</a>
+      <span>No shell, no network, no host runtime</span>
+    </div>
+  </header>
+  <main>
+    <aside class="examples">
+      <h2>Examples</h2>
+      <button class="example" data-example="navigation"><strong>Navigation</strong><small>saveData + activity</small></button>
+      <button class="example" data-example="api"><strong>API Branches</strong><small>callApi success/failure</small></button>
+      <button class="example" data-example="shell"><strong>Shell Batch</strong><small>symbolic command flow</small></button>
+      <button class="example" data-example="json"><strong>JSON Action</strong><small>batch document</small></button>
+    </aside>
+    <section class="editor">
+      <div class="toolbar">
+        <strong id="title">workflow.sketch</strong>
+        <div>
+          <button id="format">Format JSON</button>
+          <button id="run" class="primary">Render</button>
+        </div>
+      </div>
+      <textarea id="source" spellcheck="false"></textarea>
+      <div class="fixture">
+        <textarea id="fixture" spellcheck="false"></textarea>
+      </div>
+    </section>
+    <section class="right">
+      <div class="tabs">
+        <button class="tab active" data-tab="diagram">Diagram</button>
+        <button class="tab" data-tab="lint">Lint</button>
+        <button class="tab" data-tab="trace">Trace</button>
+        <button class="tab" data-tab="mermaid">Mermaid</button>
+      </div>
+      <div id="output"></div>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>

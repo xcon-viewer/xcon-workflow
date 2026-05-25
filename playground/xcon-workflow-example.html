@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>XCON Workflow Editor</title>
+  <style>
+    :root {
+      --bg: #f5f1ec;
+      --panel: #fffdfa;
+      --panel2: #f2ece4;
+      --ink: #191713;
+      --muted: #766c60;
+      --soft: #9b8f82;
+      --line: #ded3c5;
+      --line2: #c8b9a9;
+      --accent: #c4622d;
+      --accent2: #2563eb;
+      --danger: #dc2626;
+      --warning: #b7791f;
+      --success: #15803d;
+      --code: #111827;
+      --codeText: #f8fafc;
+      font-family: Inter, "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      height: 100vh;
+      overflow: hidden;
+      background:
+        linear-gradient(rgba(196, 98, 45, .035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(196, 98, 45, .035) 1px, transparent 1px),
+        var(--bg);
+      background-size: 24px 24px;
+      color: var(--ink);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+    }
+
+    button {
+      min-height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      color: var(--ink);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--line2); background: #fff; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.blue { background: var(--accent2); border-color: var(--accent2); color: #fff; }
+    button.ghost { background: transparent; }
+
+    .app-shell {
+      height: 100vh;
+      display: grid;
+      grid-template-rows: 58px minmax(0, 1fr);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 14px;
+      background: rgba(255, 253, 250, .92);
+      border-bottom: 1px solid var(--line);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 280px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.1;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .layout {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 272px minmax(460px, 1fr) 360px;
+      gap: 10px;
+      padding: 10px;
+    }
+
+    .panel {
+      min-width: 0;
+      min-height: 0;
+      background: rgba(255, 253, 250, .94);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 10px 28px rgba(42, 35, 28, .06);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(250, 246, 240, .88);
+    }
+
+    .panel-title {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .panel-title strong {
+      font-size: 13px;
+      white-space: nowrap;
+    }
+
+    .sidebar {
+      display: grid;
+      grid-template-rows: 44px minmax(0, 1fr);
+    }
+
+    .palette {
+      min-height: 0;
+      padding: 12px;
+      overflow: auto;
+    }
+
+    .category {
+      margin-bottom: 18px;
+    }
+
+    .category h2 {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+
+    .action-list {
+      display: grid;
+      gap: 7px;
+    }
+
+    .action-card {
+      display: grid;
+      grid-template-columns: 32px minmax(0, 1fr);
+      gap: 9px;
+      align-items: center;
+      width: 100%;
+      padding: 9px;
+      text-align: left;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+
+    .action-card span {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--panel2);
+      color: var(--accent);
+      font-weight: 900;
+    }
+
+    .action-card strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .action-card small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: 11px;
+      line-height: 1.25;
+    }
+
+    .workspace {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: minmax(250px, .9fr) minmax(280px, 1fr);
+      gap: 10px;
+    }
+
+    .editor-panel,
+    .diagram-panel {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 44px minmax(0, 1fr);
+    }
+
+    .editor-wrap {
+      min-height: 0;
+      background: var(--code);
+    }
+
+    textarea.code {
+      display: block;
+      width: 100%;
+      height: 100%;
+      resize: none;
+      border: 0;
+      outline: 0;
+      padding: 16px 18px;
+      background: var(--code);
+      color: var(--codeText);
+      font: 13px/1.65 "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+      tab-size: 2;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--panel2);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .status-pill.ok { background: #dcfce7; color: var(--success); }
+    .status-pill.warn { background: #fef3c7; color: var(--warning); }
+    .status-pill.err { background: #fee2e2; color: var(--danger); }
+
+    .diagram-scroll {
+      min-height: 0;
+      overflow: auto;
+      padding: 18px;
+      background:
+        linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px),
+        #fffdfa;
+      background-size: 24px 24px;
+    }
+
+    .workflow-card {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .workflow-name {
+      margin: 0 0 14px;
+      font-size: 21px;
+      letter-spacing: -.02em;
+    }
+
+    .mermaid-card {
+      margin: 0 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(33, 26, 19, .08);
+      overflow: hidden;
+    }
+
+    .mermaid-card h3 {
+      margin: 0;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
+    .mermaid-diagram {
+      min-height: 220px;
+      padding: 14px;
+      overflow: auto;
+      background: #fff;
+    }
+
+    .mermaid-diagram svg {
+      display: block;
+      width: 100%;
+      max-width: 760px;
+      height: auto;
+      margin: 0 auto;
+    }
+
+    .node-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .node {
+      position: relative;
+      min-height: 118px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      box-shadow: 0 8px 20px rgba(33, 26, 19, .08);
+    }
+
+    .node::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 5px;
+      border-radius: 12px 0 0 12px;
+      background: var(--accent);
+    }
+
+    .node[data-category="control"]::before { background: #7c3aed; }
+    .node[data-category="navigation"]::before { background: #2563eb; }
+    .node[data-category="data"]::before { background: #15803d; }
+    .node[data-category="io"]::before { background: #d97706; }
+    .node[data-category="unsafe"]::before { background: #dc2626; }
+    .node[data-category="feedback"]::before { background: #0891b2; }
+
+    .node-type {
+      display: inline-block;
+      margin-bottom: 7px;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .node h3 {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .node p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .edge-list {
+      margin: 16px 0 0;
+      padding: 12px;
+      border: 1px dashed var(--line2);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .72);
+    }
+
+    .edge-list h3 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .1em;
+    }
+
+    .edge-list ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: grid;
+      gap: 5px;
+    }
+
+    .edge-list li {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .inspector {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 44px auto minmax(0, 1fr);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .tab {
+      min-height: 32px;
+      padding: 0 6px;
+      font-size: 12px;
+    }
+
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .inspector-body {
+      min-height: 0;
+      padding: 12px;
+      overflow: auto;
+    }
+
+    .diag {
+      margin: 0 0 8px;
+      padding: 10px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #fff;
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .diag.error { border-color: #fecaca; color: var(--danger); background: #fff7f7; }
+    .diag.warning { border-color: #fde68a; color: var(--warning); background: #fffbeb; }
+    .diag.info { color: var(--muted); }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      border-radius: 10px;
+      padding: 12px;
+      background: var(--code);
+      color: var(--codeText);
+      font: 12px/1.55 "Cascadia Code", Consolas, monospace;
+    }
+
+    .empty {
+      height: 100%;
+      min-height: 220px;
+      display: grid;
+      place-items: center;
+      color: var(--muted);
+      text-align: center;
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 20;
+      max-width: 360px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .22);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    @media (max-width: 1180px) {
+      body { overflow: auto; }
+      .app-shell { height: auto; min-height: 100vh; }
+      .layout { grid-template-columns: 1fr; }
+      .sidebar, .inspector, .workspace { min-height: 420px; }
+      .topbar { align-items: flex-start; flex-direction: column; height: auto; }
+      .top-actions { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">XW</div>
+        <div>
+          <h1>XCON Workflow Editor</h1>
+          <p>XCON action workflow sketch, validation, diagram, and dry-run trace</p>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button id="btnSample" class="ghost">Sample</button>
+        <button id="btnRender" class="primary">Render</button>
+        <button id="btnFormat">Format JSON</button>
+        <button id="btnCopySketch">Copy SKETCH</button>
+        <button id="btnDownloadJson">Save JSON</button>
+        <button id="btnDownloadWorkflow">Save WORKFLOW</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="panel sidebar">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="eyebrow">Palette</span>
+            <strong>Action Blocks</strong>
+          </div>
+        </div>
+        <div class="palette" id="palette"></div>
+      </aside>
+
+      <section class="workspace">
+        <div class="panel editor-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="eyebrow">Sketch</span>
+              <strong>workflow.action.sketch</strong>
+            </div>
+            <span id="parseStatus" class="status-pill">ready</span>
+          </div>
+          <div class="editor-wrap">
+            <textarea id="source" class="code" spellcheck="false"></textarea>
+          </div>
+        </div>
+
+        <div class="panel diagram-panel">
+          <div class="panel-header">
+            <div class="panel-title">
+              <span class="eyebrow">Diagram</span>
+              <strong>Action Flow</strong>
+            </div>
+            <span id="graphSummary" class="status-pill">0 nodes</span>
+          </div>
+          <div class="diagram-scroll" id="diagram"></div>
+        </div>
+      </section>
+
+      <aside class="panel inspector">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span class="eyebrow">Inspector</span>
+            <strong>Validation and Output</strong>
+          </div>
+        </div>
+        <div class="tabs">
+          <button class="tab active" data-tab="lint">Lint</button>
+          <button class="tab" data-tab="trace">Trace</button>
+          <button class="tab" data-tab="json">JSON</button>
+          <button class="tab" data-tab="mermaid">Mermaid</button>
+        </div>
+        <div class="inspector-body" id="inspector"></div>
+      </aside>
+    </main>
+  </div>
+
+  <script type="module">
+    import {
+      buildWorkflowGraph,
+      dryRunWorkflow,
+      parseWorkflow,
+      validateWorkflow,
+      workflowToMermaid
+    } from '../packages/core/src/index.js';
+    import { renderMermaidDiagrams } from './src/mermaid-renderer.js';
+
+    const ACTIONS = [
+      {
+        title: 'Control',
+        items: [
+          { type: 'batch', icon: 'B', desc: 'Sequential or parallel action group', snippet: 'mainBatch: batch\n  mode "queue"\n' },
+          { type: 'condition', icon: '?', desc: 'Conditional branch node', snippet: 'checkState: condition\n  expr "= global.user.isLogin"\n' },
+          { type: 'try', icon: 'T', desc: 'try/catch/finally structure', snippet: 'safeRun: try\n  success\n    okToast: toast "Completed"\n  catch\n    failToast: toast "Failed"\n' },
+          { type: 'sleep', icon: 'Z', desc: 'Delay action', snippet: 'waitNext: sleep\n  duration 500\n' }
+        ]
+      },
+      {
+        title: 'Navigation',
+        items: [
+          { type: 'activity', icon: 'A', desc: 'Navigate to a screen', snippet: 'openDetail: activity "screens/detail.xconj"\n  parameter {"id":"= item.id"}\n' },
+          { type: 'goBack', icon: '<', desc: 'Navigate back', snippet: 'back: goBack\n' },
+          { type: 'makeRoot', icon: 'R', desc: 'Replace the root screen', snippet: 'makeHome: makeRoot "screens/home.xconj"\n' }
+        ]
+      },
+      {
+        title: 'Data',
+        items: [
+          { type: 'saveData', icon: 'S', desc: 'Save global or local data', snippet: 'saveSelected: saveData\n  target "global"\n  key "selectedId"\n  data "= item.id"\n' },
+          { type: 'setObjectValues', icon: 'O', desc: 'Update component properties', snippet: 'updateTitle: setObjectValues\n  target "self.header.title"\n  values {"text":"= record.title"}\n' },
+          { type: 'setNewData', icon: 'D', desc: 'Replace list or tree data', snippet: 'bindList: setNewData\n  target "self.productList"\n  data "= record.responseData.products"\n' }
+        ]
+      },
+      {
+        title: 'IO Symbolic',
+        items: [
+          { type: 'callApi', icon: 'API', desc: 'Show an API call flow', snippet: 'loadHome: callApi GET "/api/home"\n  parameter {"limit":20}\n  success\n    bindProducts: setNewData\n      target "self.productList"\n      data "= record.responseData.products"\n  failure\n    showError: toast "Could not load data"\n' },
+          { type: 'command', icon: '$', desc: 'Symbolic shell or batch command', snippet: 'runTest: command "npm test"\n' },
+          { type: 'shell', icon: 'SH', desc: 'Symbolic shell node', snippet: 'buildApp: shell "npm run build"\n' }
+        ]
+      },
+      {
+        title: 'Feedback',
+        items: [
+          { type: 'toast', icon: '!', desc: 'Toast message', snippet: 'showToast: toast "Saved"\n' },
+          { type: 'alert', icon: 'AL', desc: 'Alert dialog', snippet: 'showAlert: alert "Confirmation required"\n' },
+          { type: 'log', icon: 'L', desc: 'Log output', snippet: 'writeLog: log "clicked"\n' }
+        ]
+      }
+    ];
+
+    const SAMPLE = `workflow "Product detail click"
+  saveSelected: saveData
+    target "global"
+    key "selectedProductId"
+    data "= item.id"
+  openDetail: activity "screens/product-detail.xconj"
+    after saveSelected
+  loadDetail: callApi GET "/api/products/detail"
+    parameter {"id":"= global.selectedProductId"}
+    success
+      bindTitle: setObjectValues
+        target "self.title"
+        values {"text":"= record.responseData.title"}
+      bindList: setNewData
+        target "self.optionList"
+        data "= record.responseData.options"
+    failure
+      showError: toast "Could not load product information"`;
+
+    const sourceEl = document.querySelector('#source');
+    const paletteEl = document.querySelector('#palette');
+    const diagramEl = document.querySelector('#diagram');
+    const inspectorEl = document.querySelector('#inspector');
+    const parseStatusEl = document.querySelector('#parseStatus');
+    const graphSummaryEl = document.querySelector('#graphSummary');
+    const state = {
+      tab: 'lint',
+      workflow: null,
+      graph: null,
+      trace: null,
+      mermaid: '',
+      diagnostics: []
+    };
+
+    sourceEl.value = SAMPLE;
+    renderPalette();
+    attachEvents();
+    render();
+
+    function attachEvents() {
+      document.querySelector('#btnSample').addEventListener('click', () => {
+        sourceEl.value = SAMPLE;
+        render();
+        toast('Sample loaded.');
+      });
+      document.querySelector('#btnRender').addEventListener('click', render);
+      document.querySelector('#btnFormat').addEventListener('click', formatJsonIfPossible);
+      document.querySelector('#btnCopySketch').addEventListener('click', () => copyText(sourceEl.value, 'SKETCH copied.'));
+      document.querySelector('#btnDownloadJson').addEventListener('click', downloadJson);
+      document.querySelector('#btnDownloadWorkflow').addEventListener('click', () => downloadText('xcon-workflow.workflow', sourceEl.value, 'text/plain'));
+      sourceEl.addEventListener('input', debounce(render, 250));
+      sourceEl.addEventListener('keydown', handleEditorKeydown);
+      document.querySelectorAll('.tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach((item) => item.classList.remove('active'));
+          tab.classList.add('active');
+          state.tab = tab.dataset.tab;
+          paintInspector();
+        });
+      });
+    }
+
+    function renderPalette() {
+      paletteEl.innerHTML = ACTIONS.map((category) => `
+        <section class="category">
+          <h2>${escapeHtml(category.title)}</h2>
+          <div class="action-list">
+            ${category.items.map((item) => `
+              <button class="action-card" data-snippet="${encodeURIComponent(item.snippet)}" title="${escapeHtml(item.type)}">
+                <span>${escapeHtml(item.icon)}</span>
+                <div>
+                  <strong>${escapeHtml(item.type)}</strong>
+                  <small>${escapeHtml(item.desc)}</small>
+                </div>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+
+      paletteEl.querySelectorAll('.action-card').forEach((button) => {
+        button.addEventListener('click', () => {
+          insertAtCursor(decodeURIComponent(button.dataset.snippet));
+          render();
+        });
+      });
+    }
+
+    function render() {
+      try {
+        state.workflow = parseWorkflow(sourceEl.value);
+        state.diagnostics = validateWorkflow(state.workflow);
+        state.graph = buildWorkflowGraph(state.workflow);
+        state.trace = dryRunWorkflow(state.workflow);
+        state.mermaid = workflowToMermaid(state.workflow);
+        paintStatus();
+        paintDiagram();
+        paintInspector();
+      } catch (error) {
+        state.workflow = null;
+        state.graph = { nodes: [], edges: [] };
+        state.trace = null;
+        state.mermaid = '';
+        state.diagnostics = [{ severity: 'error', code: 'parse-error', path: 'source', message: error.message }];
+        paintStatus();
+        paintDiagram();
+        paintInspector();
+      }
+    }
+
+    function paintStatus() {
+      const errors = state.diagnostics.filter((item) => item.severity === 'error').length;
+      const warnings = state.diagnostics.filter((item) => item.severity === 'warning').length;
+      parseStatusEl.className = `status-pill ${errors ? 'err' : warnings ? 'warn' : 'ok'}`;
+      parseStatusEl.textContent = errors ? `${errors} error` : warnings ? `${warnings} warning` : 'valid';
+      graphSummaryEl.textContent = `${state.graph?.nodes?.length || 0} nodes, ${state.graph?.edges?.length || 0} edges`;
+    }
+
+    function paintDiagram() {
+      if (!state.workflow) {
+        diagramEl.innerHTML = `<div class="empty">Enter parseable workflow SKETCH or JSON.</div>`;
+        return;
+      }
+
+      const nodes = state.graph.nodes.map((node) => `
+        <article class="node" data-category="${escapeHtml(node.category)}">
+          <span class="node-type">${escapeHtml(node.type)}</span>
+          <h3>${escapeHtml(node.actionId)}</h3>
+          <p>${escapeHtml(node.label || summarizeProps(node.props))}</p>
+        </article>
+      `).join('');
+
+      const edges = state.graph.edges.length
+        ? `<div class="edge-list">
+             <h3>Edges</h3>
+             <ul>
+               ${state.graph.edges.map((edge) => `<li><code>${escapeHtml(edge.from)}</code> -> <code>${escapeHtml(edge.to)}</code> ${edge.label && edge.label !== 'next' ? `<b>${escapeHtml(edge.label)}</b>` : ''}</li>`).join('')}
+             </ul>
+           </div>`
+        : '';
+
+      diagramEl.innerHTML = `
+        <div class="workflow-card">
+          <h2 class="workflow-name">${escapeHtml(state.workflow.name || 'Workflow')}</h2>
+          <div class="mermaid-card">
+            <h3>Mermaid Diagram</h3>
+            <div class="mermaid-diagram" data-mermaid-source="${escapeHtml(state.mermaid)}">
+              <div class="empty">Loading diagram...</div>
+            </div>
+          </div>
+          <div class="node-grid">${nodes}</div>
+          ${edges}
+        </div>
+      `;
+      void renderMermaidDiagrams(diagramEl);
+    }
+
+    function paintInspector() {
+      if (state.tab === 'lint') {
+        inspectorEl.innerHTML = state.diagnostics.length
+          ? state.diagnostics.map((item) => `<div class="diag ${escapeHtml(item.severity)}"><strong>${escapeHtml(item.code)}</strong><br>${escapeHtml(item.message)}<br><small>${escapeHtml(item.path || '')}</small></div>`).join('')
+          : '<div class="diag info">No issues. Parsed as a public workflow model.</div>';
+      } else if (state.tab === 'trace') {
+        inspectorEl.innerHTML = `<pre>${escapeHtml(JSON.stringify(state.trace || {}, null, 2))}</pre>`;
+      } else if (state.tab === 'json') {
+        inspectorEl.innerHTML = `<pre>${escapeHtml(JSON.stringify(state.workflow || {}, null, 2))}</pre>`;
+      } else if (state.tab === 'mermaid') {
+        inspectorEl.innerHTML = `<pre>${escapeHtml(state.mermaid || '')}</pre>`;
+      }
+    }
+
+    function formatJsonIfPossible() {
+      try {
+        sourceEl.value = JSON.stringify(JSON.parse(sourceEl.value), null, 2);
+        render();
+        toast('JSON formatted.');
+      } catch {
+        toast('Current input is SKETCH, not JSON.');
+      }
+    }
+
+    function downloadJson() {
+      if (!state.workflow) {
+        toast('Enter a valid workflow first.');
+        return;
+      }
+      downloadText('xcon-workflow.workflow.json', JSON.stringify(state.workflow, null, 2), 'application/json');
+    }
+
+    function handleEditorKeydown(event) {
+      if (event.key !== 'Tab') return;
+      event.preventDefault();
+      insertAtCursor('  ');
+    }
+
+    function insertAtCursor(text) {
+      const start = sourceEl.selectionStart;
+      const end = sourceEl.selectionEnd;
+      const before = sourceEl.value.slice(0, start);
+      const after = sourceEl.value.slice(end);
+      const prefix = before && !before.endsWith('\n') ? '\n' : '';
+      const next = `${prefix}${text}`;
+      sourceEl.value = `${before}${next}${after}`;
+      sourceEl.focus();
+      sourceEl.selectionStart = sourceEl.selectionEnd = before.length + next.length;
+    }
+
+    async function copyText(text, message) {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(message);
+      } catch {
+        toast('Clipboard access was blocked.');
+      }
+    }
+
+    function downloadText(filename, text, type) {
+      const blob = new Blob([text], { type });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      toast(`Started saving ${filename}.`);
+    }
+
+    function summarizeProps(props = {}) {
+      const entries = Object.entries(props).slice(0, 3);
+      return entries.map(([key, value]) => `${key}: ${typeof value === 'object' ? JSON.stringify(value) : value}`).join(', ');
+    }
+
+    function debounce(fn, ms) {
+      let timer = 0;
+      return () => {
+        clearTimeout(timer);
+        timer = setTimeout(fn, ms);
+      };
+    }
+
+    function toast(message) {
+      document.querySelector('.toast')?.remove();
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.textContent = message;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 2200);
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>

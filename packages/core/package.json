@@ -1,0 +1,32 @@
+{
+  "name": "@xcon-workflow/core",
+  "version": "0.1.0",
+  "description": "Public XCON workflow model, parser, validator, diagram renderer, and dry-run tracer.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xcon-viewer/xcon-workflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xcon-viewer/xcon-workflow/issues"
+  },
+  "homepage": "https://github.com/xcon-viewer/xcon-workflow#readme"
+}

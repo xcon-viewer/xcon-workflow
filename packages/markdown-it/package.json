@@ -1,0 +1,43 @@
+{
+  "name": "@xcon-workflow/markdown-it",
+  "version": "0.1.0",
+  "description": "Markdown-it plugin for public XCON workflow diagrams.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "dependencies": {
+    "@xcon-workflow/core": "0.1.0"
+  },
+  "peerDependencies": {
+    "markdown-it": ">=13"
+  },
+  "peerDependenciesMeta": {
+    "markdown-it": {
+      "optional": true
+    }
+  },
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xcon-viewer/xcon-workflow.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xcon-viewer/xcon-workflow/issues"
+  },
+  "homepage": "https://github.com/xcon-viewer/xcon-workflow#readme"
+}

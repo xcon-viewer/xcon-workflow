@@ -1,4 +1,5 @@
 export const ACTION_TYPES = {
+  documentation: ['note'],
   control: ['batch', 'condition', 'select', 'loop', 'try', 'sleep', 'callAction'],
   expression: ['chain', 'formula'],
   data: ['saveData', 'loadTable', 'saveTable', 'setObjectValues', 'setNewData', 'createComponents'],
@@ -39,4 +40,3 @@ export function isKnownActionType(type) {
 export function isUnsafeActionType(type) {
   return UNSAFE_ACTION_TYPES.has(type);
 }
-

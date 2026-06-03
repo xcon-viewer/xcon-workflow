@@ -5,7 +5,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootPath = fileURLToPath(new URL('../../..', import.meta.url));
-const ignoredDirs = new Set(['.git', '.npm-cache', 'node_modules', 'drafts']);
+const ignoredDirs = new Set(['.git', '.npm-cache', 'node_modules', 'drafts', 'dist-site']);
 const ignoredExtensions = new Set(['.tgz']);
 const blockedTerms = [
   ['x', 'among'].join(''),
@@ -68,7 +68,7 @@ test('playground includes a markdown example render screen', async () => {
   assert.match(script, /renderWorkflowHtml/);
   assert.match(script, /dryRunWorkflow/);
   assert.match(script, /from '\.\/mermaid-renderer\.js'/);
-  assert.match(mermaidRenderer, /cdn\.jsdelivr\.net\/npm\/mermaid@/);
+  assert.match(mermaidRenderer, /\.\.\/\.\.\/vendor\/mermaid\/mermaid\.esm\.min\.mjs/);
   assert.match(script, /renderMermaidDiagrams/);
   assert.match(mermaidRenderer, /mermaid\.render/);
   assert.match(script, /data-mermaid-source/);
@@ -107,6 +107,26 @@ test('standalone workflow example renders a mermaid diagram in the action flow',
   assert.match(html, /class="mermaid-card"/);
   assert.match(html, /class="mermaid-diagram" data-mermaid-source=/);
   assert.match(html, /Mermaid Diagram/);
+});
+
+test('site build script packages static playground dependencies', async () => {
+  const pkg = JSON.parse(await readFile(join(rootPath, 'package.json'), 'utf8'));
+  const script = await readFile(join(rootPath, 'scripts', 'build-site.mjs'), 'utf8');
+  const server = await readFile(join(rootPath, 'scripts', 'serve-static.mjs'), 'utf8');
+  const gitignore = await readFile(join(rootPath, '.gitignore'), 'utf8');
+
+  assert.equal(pkg.scripts['site:build'], 'node scripts/build-site.mjs');
+  assert.match(script, /dist-site/);
+  assert.match(script, /\['playground', 'playground'\]/);
+  assert.match(script, /\['packages\/core\/src', 'packages\/core\/src'\]/);
+  assert.match(script, /\['examples\/markdown', 'examples\/markdown'\]/);
+  assert.match(script, /\['node_modules\/mermaid\/dist', 'vendor\/mermaid'\]/);
+  assert.match(script, /Open XCON Workflow Playground/);
+  assert.match(server, /vendorRoots/);
+  assert.match(server, /node_modules', 'mermaid', 'dist'/);
+  assert.match(server, /pathname\.startsWith\('\/vendor\/'\)/);
+  assert.match(server, /\['\.mjs', 'text\/javascript; charset=utf-8'\]/);
+  assert.match(gitignore, /dist-site\//);
 });
 
 async function listTextFiles(dir) {

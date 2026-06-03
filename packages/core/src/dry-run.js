@@ -23,6 +23,8 @@ export function dryRunWorkflow(workflow, options = {}) {
 function describeEffect(node) {
   const props = node.props || {};
   switch (node.type) {
+    case 'note':
+      return `Would annotate the workflow: ${node.label || props.text || props.note || node.actionId}.`;
     case 'activity':
       return `Would navigate to ${props.xcon || '(missing xcon)'}.`;
     case 'goBack':

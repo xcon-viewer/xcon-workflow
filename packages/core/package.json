@@ -1,6 +1,6 @@
 {
   "name": "@xcon-workflow/core",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Public XCON workflow model, parser, validator, diagram renderer, and dry-run tracer.",
   "type": "module",
   "main": "./src/index.js",

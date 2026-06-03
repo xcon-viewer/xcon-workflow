@@ -1,14 +1,18 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
-import { extname, join, normalize } from 'node:path';
+import { extname, isAbsolute, join, normalize, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(fileURLToPath(new URL('..', import.meta.url)));
 const port = Number(process.env.PORT || 5192);
+const vendorRoots = new Map([
+  ['mermaid', join(root, 'node_modules', 'mermaid', 'dist')]
+]);
 
 const types = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'],
+  ['.mjs', 'text/javascript; charset=utf-8'],
   ['.css', 'text/css; charset=utf-8'],
   ['.json', 'application/json; charset=utf-8'],
   ['.md', 'text/markdown; charset=utf-8'],
@@ -25,8 +29,8 @@ createServer(async (request, response) => {
     }
 
     const pathname = url.pathname === '/playground/' ? '/playground/index.html' : url.pathname;
-    const filePath = normalize(join(root, pathname));
-    if (!filePath.startsWith(root)) {
+    const filePath = resolveFilePath(pathname);
+    if (!filePath) {
       response.writeHead(403);
       response.end('Forbidden');
       return;
@@ -42,3 +46,21 @@ createServer(async (request, response) => {
   console.log(`xcon-workflow playground: http://localhost:${port}/`);
 });
 
+function resolveFilePath(pathname) {
+  if (pathname.startsWith('/vendor/')) {
+    const parts = pathname.slice('/vendor/'.length).split('/').filter(Boolean);
+    const dependency = parts.shift();
+    const base = dependency ? vendorRoots.get(dependency) : null;
+    if (!base) return null;
+    const filePath = normalize(join(base, ...parts));
+    return isInside(filePath, base) ? filePath : null;
+  }
+
+  const filePath = normalize(join(root, pathname));
+  return isInside(filePath, root) ? filePath : null;
+}
+
+function isInside(filePath, basePath) {
+  const rel = relative(basePath, filePath);
+  return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel));
+}

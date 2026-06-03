@@ -36,6 +36,14 @@ type "optional inline value"
 
 Named actions are recommended because diagrams, dependencies, and traces become easier to read.
 
+Documentation-only notes:
+
+```text
+prep: note "Prepare slides and bulletin"
+```
+
+`note` is useful for agenda items, manual milestones, or explanatory diagram nodes. It is not executable and does not create a validation warning.
+
 ## Properties
 
 Properties are nested under an action:
@@ -71,4 +79,4 @@ publish: command "npm publish"
 
 ## Execution Boundary
 
-The public package does not execute actions. `command`, `shell`, `callApi`, `activity`, `saveData`, and UI mutation actions are diagrammed and traced symbolically.
+The public package does not execute actions. `note` is documentation-only. `command`, `shell`, `callApi`, `activity`, `saveData`, and UI mutation actions are diagrammed and traced symbolically.

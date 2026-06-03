@@ -1,6 +1,6 @@
 {
   "name": "@xcon-workflow/markdown-it",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Markdown-it plugin for public XCON workflow diagrams.",
   "type": "module",
   "main": "./src/index.js",
@@ -15,7 +15,7 @@
     "access": "public"
   },
   "dependencies": {
-    "@xcon-workflow/core": "0.1.0"
+    "@xcon-workflow/core": "0.1.1"
   },
   "peerDependencies": {
     "markdown-it": ">=13"

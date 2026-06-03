@@ -1,5 +1,6 @@
 let mermaidLoadPromise;
 let renderSequence = 0;
+const MERMAID_MODULE_URL = '../../vendor/mermaid/mermaid.esm.min.mjs';
 
 export async function renderMermaidDiagrams(root) {
   const diagrams = Array.from(root.querySelectorAll('[data-mermaid-source]'));
@@ -28,7 +29,7 @@ export async function renderMermaidDiagrams(root) {
 
 function loadMermaid() {
   if (!mermaidLoadPromise) {
-    mermaidLoadPromise = import('https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs')
+    mermaidLoadPromise = import(MERMAID_MODULE_URL)
       .then((module) => {
         const mermaid = module.default || module;
         mermaid.initialize({

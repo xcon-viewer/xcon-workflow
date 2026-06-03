@@ -39,7 +39,7 @@ export function normalizeAction(action, fallbackId = 'action') {
   const normalized = {
     id: copy.id || copy.name || fallbackId,
     type: copy.type || 'batch',
-    label: copy.label || copy.title || copy.message || copy.xcon || copy.url || copy.command || '',
+    label: copy.label || copy.title || copy.message || copy.text || copy.note || copy.xcon || copy.url || copy.command || '',
     props: isPlainObject(copy.props) ? cloneJson(copy.props) : {},
     actions: [],
     success: [],

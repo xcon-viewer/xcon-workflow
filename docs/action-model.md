@@ -28,6 +28,7 @@ The normalized public model is:
 
 | Category | Examples | Public behavior |
 |---|---|---|
+| documentation | `note` | annotation node only |
 | control | `batch`, `condition`, `select`, `loop`, `try` | graph and dry-run only |
 | expression | `chain`, `formula` | graph and dry-run only |
 | data | `saveData`, `setObjectValues`, `setNewData` | symbolic mutation |
@@ -35,6 +36,17 @@ The normalized public model is:
 | feedback | `log`, `toast`, `alert` | symbolic UI feedback |
 | IO | `callApi`, `command`, `shell` | symbolic host IO |
 | unsafe | `script`, `custom`, file actions | validation error |
+
+## Documentation Notes
+
+Use `note` for agenda steps, review comments, or human-readable milestones that should appear in diagrams without implying execution.
+
+```xcon-workflow
+workflow "Sunday Service Flow"
+  prep: note "Prepare slides and bulletin"
+  worship: note "Opening worship"
+    after prep
+```
 
 ## Recommended Public Shape
 

@@ -47,9 +47,11 @@ export function workflowToMermaid(workflow, options = {}) {
   }
   if (options.classes !== false) {
     lines.push('  classDef unsafe fill:#fee2e2,stroke:#ef4444,color:#991b1b;');
+    lines.push('  classDef documentation fill:#f8fafc,stroke:#cbd5e1,color:#334155;');
     lines.push('  classDef io fill:#fef3c7,stroke:#f59e0b,color:#92400e;');
     lines.push('  classDef navigation fill:#dbeafe,stroke:#3b82f6,color:#1e3a8a;');
     for (const node of graph.nodes) {
+      if (node.category === 'documentation') lines.push(`  class ${node.id} documentation;`);
       if (node.category === 'unsafe') lines.push(`  class ${node.id} unsafe;`);
       if (node.category === 'io') lines.push(`  class ${node.id} io;`);
       if (node.category === 'navigation') lines.push(`  class ${node.id} navigation;`);
@@ -88,7 +90,7 @@ export function renderWorkflowHtml(workflow, options = {}) {
 
 function getNodeLabel(action) {
   const props = action.props || {};
-  return action.label || props.xcon || props.url || props.command || props.message || props.key || action.id;
+  return action.label || props.text || props.note || props.xcon || props.url || props.command || props.message || props.key || action.id;
 }
 
 function uniqueId(id, known) {

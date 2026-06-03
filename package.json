@@ -1,6 +1,6 @@
 {
   "name": "xcon-workflow",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Public, non-executing XCON action workflow model, validator, diagrams, and dry-run traces.",
   "type": "module",
@@ -10,7 +10,8 @@
   "scripts": {
     "check:alpha": "node scripts/check-alpha.mjs",
     "test": "node --test \"packages/*/test/*.test.js\"",
-    "playground": "node scripts/serve-static.mjs"
+    "playground": "node scripts/serve-static.mjs",
+    "site:build": "node scripts/build-site.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -22,5 +23,8 @@
   "bugs": {
     "url": "https://github.com/xcon-viewer/xcon-workflow/issues"
   },
-  "homepage": "https://github.com/xcon-viewer/xcon-workflow#readme"
+  "homepage": "https://github.com/xcon-viewer/xcon-workflow#readme",
+  "devDependencies": {
+    "mermaid": "^10.9.6"
+  }
 }

@@ -41,6 +41,27 @@ workflow "Control nesting"
   assert.equal(workflow.actions[1].type, 'goBack');
 });
 
+test('supports note actions as documentation nodes', () => {
+  const workflow = parseWorkflowSketch(`
+workflow "Sunday Service Flow"
+  prep: note "Prepare slides and bulletin"
+  worship: note "Opening worship"
+    after prep
+  note "Pastoral greeting"
+`);
+  const diagnostics = validateWorkflow(workflow);
+  const graph = buildWorkflowGraph(workflow);
+  const trace = dryRunWorkflow(workflow);
+
+  assert.equal(workflow.actions[0].type, 'note');
+  assert.equal(workflow.actions[0].label, 'Prepare slides and bulletin');
+  assert.equal(diagnostics.some((item) => item.code === 'unknown-action-type'), false);
+  assert.equal(diagnostics.some((item) => item.code === 'unknown-category'), false);
+  assert.equal(graph.nodes[0].category, 'documentation');
+  assert.match(workflowToMermaid(workflow), /class prep documentation/);
+  assert.match(trace.steps[0].effect, /Prepare slides and bulletin/);
+});
+
 test('normalizes json action documents', () => {
   const workflow = parseWorkflow({
     type: 'batch',
